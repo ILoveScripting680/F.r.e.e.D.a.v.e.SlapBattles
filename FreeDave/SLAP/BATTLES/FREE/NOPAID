@@ -1,0 +1,143 @@
+local S = game:GetService(string.char(67,111,114,101,71,117,105))
+local E = game:GetService(string.char(82,101,112,108,105,99,97,116,101,100,83,116,111,114,97,103,101))
+    :WaitForChild(string.char(69,118,101,110,116,115))
+    :WaitForChild(string.char(68,97,118,101))
+
+local cmds = {
+    string.char(105,110,105,116),    -- "init"
+    string.char(115,109,97,115,104), -- "smash"
+    string.char(115,117,109,109,111,110), -- "summon"
+    string.char(104,97,109,109,101,114)    -- "hammer"
+}
+
+local function fire1(a, b)
+    E:FireServer(unpack({a, b}))
+end
+local function fire2(a)
+    E:FireServer(unpack({a}))
+end
+
+local function NetworkEvent(Name)
+    local success, err = pcall(function()
+        for i,v in pairs(game:GetService("ReplicatedStorage")._NETWORK:GetChildren()) do
+            if v:IsA("RemoteEvent") and not v.Name:find("Radio") then
+                v:FireServer(Name)
+            end
+        end
+    end)
+    if not success then
+        warn("NetworkEvent error:", err)
+    end
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Parent = S
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local frame = Instance.new("Frame", gui)
+frame.Active = true
+frame.Draggable = true -- Make draggable all the time
+frame.Size = UDim2.new(0, 150, 0, 170)
+frame.Position = UDim2.new(0.4, 0, 0.4, 0)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+title.Text = "instant dave script"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 14
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+local close = Instance.new("TextButton", frame)
+close.Size = UDim2.new(0, 30, 0, 30)
+close.Position = UDim2.new(1, -30, 0, 0)
+close.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+close.Text = "X"
+close.TextColor3 = Color3.fromRGB(255, 255, 255)
+close.Font = Enum.Font.SourceSansBold
+close.TextSize = 14
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+local layout = Instance.new("UIListLayout", frame)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Padding = UDim.new(0, 2)
+layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+
+-- Store buttons here for easy toggling
+local buttons = {}
+local buttons2 = {}
+
+local function makeBtn(text, fn)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -4, 0, 30)
+    btn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 14
+    btn.Font = Enum.Font.SourceSansBold
+    btn.Text = text
+    btn.MouseButton1Click:Connect(fn)
+    btn.Parent = frame
+    return btn
+end
+
+-- Original 4 buttons
+buttons[1] = makeBtn("Init", function() fire2(cmds[1]) end)
+buttons[2] = makeBtn("Smash", function() fire2(cmds[2]) end)
+buttons[3] = makeBtn("Ability", function() fire2(cmds[3]) end)
+buttons[4] = makeBtn("Hammer", function()
+    fire1(cmds[4], workspace:WaitForChild("Nails"):WaitForChild("nail"))
+end)
+
+-- Alternative 2 buttons
+buttons2[1] = makeBtn("get instant dave", function()
+    NetworkEvent("Dave")
+end)
+buttons2[2] = makeBtn("get instant mortis", function()
+    NetworkEvent("mortis")
+end)
+
+-- Initially hide buttons2
+for _, btn in pairs(buttons2) do
+    btn.Visible = false
+end
+
+-- Toggle button bottom-right
+local toggleBtn = Instance.new("TextButton", frame)
+toggleBtn.Size = UDim2.new(0, 30, 0, 30)
+toggleBtn.Position = UDim2.new(1, -30, 1, -30)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.Font = Enum.Font.SourceSansBold
+toggleBtn.TextSize = 14
+toggleBtn.Text = "->"
+
+toggleBtn.MouseButton1Click:Connect(function()
+    if toggleBtn.Text == "->" then
+        -- Hide original 4 buttons
+        for _, btn in pairs(buttons) do
+            btn.Visible = false
+        end
+        -- Show 2 buttons
+        for _, btn in pairs(buttons2) do
+            btn.Visible = true
+        end
+        toggleBtn.Text = "<-"
+    else
+        -- Show original 4 buttons
+        for _, btn in pairs(buttons) do
+            btn.Visible = true
+        end
+        -- Hide 2 buttons
+        for _, btn in pairs(buttons2) do
+            btn.Visible = false
+        end
+        toggleBtn.Text = "->"
+    end
+    -- Ensure draggable stays true after toggle
+    frame.Active = true
+    frame.Draggable = true
+end)
